@@ -1,0 +1,14 @@
+---
+description: Project structure, module boundaries, layering
+alwaysApply: false
+---
+# Architecture & Modularity
+
+- Organize code into logical layers (e.g. `api`, `services`, `models`, `ports/adapters`)  
+- Avoid circular dependencies across modules.  
+- Keep each module small, focused.  
+- Use dependency inversion (i.e. higher-level modules define interfaces, lower-level modules implement them).  
+- Favor composition over inheritance.  
+- Limit monolithic files — if functions grow, factor into helpers.  
+- Prefer explicit imports rather than dynamic import magic.  
+- If using frameworks (FastAPI, Flask, etc.), separate route definitions from business logic.  

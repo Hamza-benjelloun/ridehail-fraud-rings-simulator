@@ -1,0 +1,2 @@
+// Mixed normal and fraud ring events for integration testing
+// TODO: realistic event stream with embedded fraud patterns

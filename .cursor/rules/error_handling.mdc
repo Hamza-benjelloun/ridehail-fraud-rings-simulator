@@ -1,0 +1,14 @@
+---
+description: Error handling, validation, and safe operations  
+globs: ["**/*.py"]
+alwaysApply: true
+---
+
+# Error Handling & Input Validation
+
+- Always validate external input (API parameters, user input, environment vars).  
+- Use `try/except` around operations that may fail (I/O, network, DB) and handle or propagate errors meaningfully.  
+- Don’t catch broad `Exception` unless re-raising or logging appropriately.  
+- Use custom exception classes when domain logic demands clarity.  
+- Log errors with context (stack trace, input parameters) rather than silent fails.  
+- Fail fast when invariants or preconditions are violated (use assertion or explicit checks).  

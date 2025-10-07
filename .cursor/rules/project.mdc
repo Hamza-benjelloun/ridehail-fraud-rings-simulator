@@ -1,0 +1,9 @@
+---
+description: Project context & goals for Fraud Ring Simulation.
+alwaysApply: false
+---
+- This repo’s purpose is to showcase **fraud ring detection via streaming + graph**.
+- When generating code, assume the stack: Kafka, Spark, Neo4j, Streamlit.
+- Preserve repo structure: /apps, /libs, /infra.
+- Events must follow the defined JSON contract.
+- Every file must explain **Why** at the top.

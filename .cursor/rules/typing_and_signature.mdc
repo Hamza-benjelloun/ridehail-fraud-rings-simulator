@@ -1,0 +1,14 @@
+---
+description: Enforce type hints and safe signatures  
+globs: ["**/*.py"]
+alwaysApply: true
+---
+
+# Type Hints & Function Signatures
+
+- All functions / methods (public or internal) should have type hints for their parameters and return types (unless trivial).  
+- Use `typing.Optional[...]` / `Type | None` (depending on Python version) for nullable types.  
+- Favor `TypedDict`, `Protocol`, `NewType`, or custom `@dataclass` over plain dicts/lists for structured data.  
+- Use `__all__` in modules to clearly declare public API if needed.  
+- Avoid overly broad types like `Any` — use more specific types or `TypeVar` generics.  
+- For functions that may raise exceptions, declare via docstring or raise annotation.  

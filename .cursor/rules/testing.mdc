@@ -1,0 +1,17 @@
+---
+description: Testing practices, coverage, fixtures  
+globs: ["tests/**/*.py", "**/test_*.py", "**/*_test.py"] 
+alwaysApply: true
+---
+
+# Testing Guidelines
+
+- Use `pytest` as the test runner (or your preferred framework).  
+- For every new module or feature, write corresponding tests (unit + integration).  
+- Use fixtures to manage common setup/teardown.  
+- Mock external dependencies where needed (e.g. HTTP, DB) to isolate logic.  
+- Enforce a minimum coverage threshold (e.g. 80 % or 90 %).  
+- Test happy paths and error paths / edge cases.  
+- Use parametrization (`pytest.mark.parametrize`) to reduce duplication.  
+- Use `pytest.raises()` to assert exceptions.  
+- Name tests clearly (e.g. `test_function_does_x_when_y`).  

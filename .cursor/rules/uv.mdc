@@ -1,0 +1,18 @@
+---
+description: Use uv for all Python dependency & script management (no pip / poetry)  
+globs: ["**/*.py", pyproject.toml, "**/src/**", "**/tests/**"]
+alwaysApply: true
+---
+
+# Python Package & Script Management via `uv`
+
+- All Python dependencies (runtime, dev, optional) **must** be added, removed, or updated via `uv` commands (e.g. `uv add`, `uv remove`, `uv add --group dev`).  
+- **Never** use `pip install`, `pip uninstall`, `poetry add`, or `poetry install` in project commands or generated code.  
+- After changes to dependencies, always run `uv sync` to ensure the `uv.lock` file is up to date.  
+- To run scripts, tests, or tools, always use `uv run …` (e.g. `uv run pytest`, `uv run black`, `uv run python script.py`).  
+- When specifying dependencies in inline metadata (for scripts), use uv inline metadata syntax (if supported).  
+- In project scaffolding, always produce a `pyproject.toml` + `uv.lock` pair (never `requirements.txt` alone).  
+
+> Example (in a prompt / code stub):  
+> “Add the dependency `requests`” → AI should output: `uv add requests` (not `pip install requests`)  
+> “Run the test suite” → AI should output: `uv run pytest`  

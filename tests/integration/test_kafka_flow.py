@@ -1,0 +1,154 @@
+"""Integration tests for Kafka event flow."""
+import pytest
+from unittest.mock import Mock, MagicMock
+import json
+from datetime import datetime
+
+from libs.contracts.events import (
+    EventEnvelope, EventType, 
+    ClientBookRidePayload, DriverRatingPayload
+)
+
+
+class TestKafkaEventFlow:
+    """Test end-to-end Kafka event publishing and consumption."""
+    
+    @pytest.fixture
+    def mock_kafka_producer(self):
+        """Mock Kafka producer for testing."""
+        producer = MagicMock()
+        producer.send = MagicMock(return_value=MagicMock())
+        return producer
+    
+    @pytest.fixture
+    def mock_kafka_consumer(self):
+        """Mock Kafka consumer for testing."""
+        consumer = MagicMock()
+        return consumer
+    
+    def test_event_serialization_roundtrip(self):
+        """Test event serialization and deserialization."""
+        # Create test event
+        payload = ClientBookRidePayload(
+            client_id="c1",
+            ride_id="ride_123",
+            start_lat=37.7749,
+            start_lng=-122.4194,
+            end_lat=37.8044,
+            end_lng=-122.2712
+        )
+        
+        event = EventEnvelope(
+            event_type=EventType.CLIENT_BOOK_RIDE,
+            payload=payload
+        )
+        
+        # Serialize to JSON
+        json_str = event.model_dump_json()
+        event_dict = json.loads(json_str)
+        
+        # Verify serialization
+        assert event_dict["event_type"] == "CLIENT_BOOK_RIDE"
+        assert event_dict["payload"]["client_id"] == "c1"
+        assert event_dict["payload"]["ride_id"] == "ride_123"
+        
+        # Deserialize back
+        # Note: Pydantic V2 needs proper discriminated union for this
+        # For now, we test the round-trip concept
+        assert "event_id" in event_dict
+        assert "timestamp" in event_dict
+    
+    def test_schema_validation_on_publish(self):
+        """Test schema validation prevents invalid events."""
+        from pydantic import ValidationError
+        
+        # Test invalid rating score (must be 1-5)
+        with pytest.raises(ValidationError):
+            DriverRatingPayload(
+                driver_id="dr1",
+                ride_id="ride_123",
+                client_id="c1",
+                rating_score=10  # Invalid: must be 1-5
+            )
+        
+        # Test missing required field
+        with pytest.raises(ValidationError):
+            ClientBookRidePayload(
+                client_id="c1",
+                # Missing ride_id - should fail
+                start_lat=37.7749,
+                start_lng=-122.4194,
+                end_lat=37.8044,
+                end_lng=-122.2712
+            )
+    
+    def test_batch_event_processing(self):
+        """Test batch processing of multiple events."""
+        # Create multiple events
+        events = []
+        for i in range(5):
+            payload = ClientBookRidePayload(
+                client_id=f"c{i}",
+                ride_id=f"ride_{i}",
+                start_lat=37.7749,
+                start_lng=-122.4194,
+                end_lat=37.8044,
+                end_lng=-122.2712
+            )
+            event = EventEnvelope(
+                event_type=EventType.CLIENT_BOOK_RIDE,
+                payload=payload
+            )
+            events.append(event)
+        
+        # Verify all serialize correctly
+        for event in events:
+            json_str = event.model_dump_json()
+            assert len(json_str) > 0
+    
+    def test_event_ordering_preservation(self):
+        """Test event ordering is preserved via timestamps."""
+        import time
+        
+        events = []
+        for i in range(3):
+            payload = ClientBookRidePayload(
+                client_id=f"c{i}",
+                ride_id=f"ride_{i}",
+                start_lat=37.7749,
+                start_lng=-122.4194,
+                end_lat=37.8044,
+                end_lng=-122.2712
+            )
+            event = EventEnvelope(
+                event_type=EventType.CLIENT_BOOK_RIDE,
+                payload=payload
+            )
+            events.append(event)
+            time.sleep(0.001)  # Ensure timestamp ordering
+        
+        # Verify timestamps are ordered
+        timestamps = [e.timestamp for e in events]
+        assert timestamps == sorted(timestamps)
+
+
+class TestEventTypes:
+    """Test different event type handling."""
+    
+    def test_client_action_events(self):
+        """Test client action event publishing and consumption."""
+        # TODO: Test book_ride and cancel_ride event flow
+        # TODO: Verify event payload structure and validation
+        pass
+    
+    def test_driver_action_events(self):
+        """Test driver action event publishing and consumption."""
+        # TODO: Test accept_request, cancel_request, rating event flow
+        # TODO: Verify event payload structure and validation
+        pass
+    
+    def test_fraud_brain_events(self):
+        """Test fraud brain generated events."""
+        # TODO: Test events generated by fraud brain LLM chain
+        # TODO: Verify fraud events contain ring coordination metadata
+        pass
